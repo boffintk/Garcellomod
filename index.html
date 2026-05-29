@@ -19,14 +19,15 @@
             overflow: hidden;
         }
         
-        /* BARRA LATERAL: Plantillas y Proyectos */
+        /* BARRA LATERAL IZQUIERDA */
         aside {
-            width: 280px;
+            width: 260px;
             background-color: #161b22;
             border-right: 1px solid #30363d;
             display: flex;
             flex-direction: column;
             overflow-y: auto;
+            padding-bottom: 60px; /* Espacio para que no lo tape la barra inferior */
         }
         .section-title {
             padding: 12px 15px;
@@ -42,7 +43,6 @@
         }
         .section-title:first-child { border-top: none; }
 
-        /* Contenedor de Botones de Código Rápido */
         .toolbox {
             padding: 10px;
             display: flex;
@@ -61,7 +61,6 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            transition: 0.2s;
         }
         .btn-tool:hover {
             background-color: #30363d;
@@ -78,7 +77,6 @@
             margin-left: auto;
         }
 
-        /* Lista de Proyectos Guardados */
         .project-list {
             padding: 10px;
             list-style: none;
@@ -108,7 +106,6 @@
             color: #f85149;
             cursor: pointer;
             font-size: 16px;
-            padding: 0 4px;
         }
 
         /* ÁREA PRINCIPAL */
@@ -116,14 +113,15 @@
             flex: 1;
             display: flex;
             flex-direction: column;
+            position: relative;
+            padding-bottom: 60px; /* Espacio para que el editor no se meta abajo de la barra */
         }
         
-        /* Navbar estilo GitHub */
+        /* Navbar Superior (Solo Info) */
         header {
             background-color: #161b22;
             padding: 12px 20px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid #30363d;
         }
@@ -149,30 +147,14 @@
             border-color: #30363d;
             outline: none;
         }
-
-        /* Botones de acción */
-        .actions { display: flex; gap: 10px; }
-        .btn {
-            background-color: #21262d;
-            color: #c9d1d9;
-            border: 1px solid #30363d;
-            padding: 6px 14px;
-            font-size: 14px;
-            font-weight: 500;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        .btn:hover { background-color: #30363d; }
-        .btn-save { background-color: #21262d; color: #58a6ff; border-color: #388bfd; }
-        .btn-play { background-color: #238636; color: white; border: 1px solid rgba(240,246,252,0.1); }
-        .btn-play:hover { background-color: #2ea043; }
         
-        /* Editor */
+        /* Editor de código */
         .editor-container {
             flex: 1;
             display: flex;
             flex-direction: column;
             padding: 15px;
+            overflow: hidden;
         }
         .file-tab {
             background-color: #161b22;
@@ -197,7 +179,46 @@
             resize: none;
             outline: none;
             line-height: 1.5;
+            overflow-y: auto;
         }
+
+        /* Nueva Barra de Herramientas Inferior Fija */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #161b22;
+            border-top: 1px solid #30363d;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 20px;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        /* Botones de la barra inferior */
+        .btn {
+            background-color: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .btn:hover { background-color: #30363d; }
+        .btn-help { color: #8b949e; }
+        .btn-save { color: #58a6ff; border-color: #388bfd; }
+        .btn-play { background-color: #238636; color: white; border: 1px solid rgba(240,246,252,0.1); }
+        .btn-play:hover { background-color: #2ea043; }
 
         /* Modales */
         .modal {
@@ -250,11 +271,6 @@
                 <span class="separator">/</span>
                 <input type="text" id="project-name" class="project-input" value="mi-primer-juego">
             </div>
-            <div class="actions">
-                <button class="btn" onclick="toggleHelp(true)">❓ Help</button>
-                <button class="btn btn-save" onclick="saveProject()">💾 Guardar Cambios</button>
-                <button class="btn btn-play" onclick="launchGameNewWindow()">🚀 Publicar y Abrir Pagina</button>
-            </div>
         </header>
 
         <div class="editor-container">
@@ -274,28 +290,33 @@
         </div>
     </main>
 
+    <div class="bottom-bar">
+        <button class="btn btn-help" onclick="toggleHelp(true)">❓ Help</button>
+        <button class="btn btn-save" onclick="saveProject()">💾 Guardar Cambios</button>
+        <button class="btn btn-play" onclick="launchGameNewWindow()">🚀 Publicar y Abrir Pagina</button>
+    </div>
+
     <div id="help-modal" class="modal">
         <div class="modal-content">
             <span class="close" onclick="toggleHelp(false)">&times;</span>
-            <h2 style="color: #58a6ff; margin-top: 0;">📖 ¿Cómo usar los códigos rápidos?</h2>
+            <h2 style="color: #58a6ff; margin-top: 0;">📖 Guía de Uso</h2>
             <hr style="border-color: #30363d;">
-            <p>1. Pon el cursor (la barrita que parpadea) en la parte del editor donde quieres meter el código.</p>
-            <p>2. Toca cualquiera de los botones de la barra izquierda (ej: <strong>Crear Botón</strong>).</p>
-            <p>3. El código aparecerá instantáneamente ahí mismo. ¡Solo edita el texto a tu gusto, guarda y publica!</p>
+            <p>1. Toca en el editor donde quieras añadir algo.</p>
+            <p>2. Presiona cualquier botón rápido de la izquierda.</p>
+            <p>3. ¡Usa la barra verde de abajo para guardar o lanzar tu juego a pantalla completa en una nueva pestaña!</p>
         </div>
     </div>
 
     <script>
         document.addEventListener("DOMContentLoaded", loadProjectList);
 
-        // Diccionario de códigos a insertar
         const codes = {
             'button': '<button onclick="alert(\'¡Hiciste click!\')">Presióname</button>',
             'title': '<h1>Título de mi Juego</h1>',
-            'text': '<p>Escribe las reglas o descripción de tu juego aquí.</p>',
-            'style': '<div style="background: #333; padding: 20px; border-radius: 8px; color: gold;">\n  <h3>Caja Contenedora</h3>\n</div>',
-            'script': '<script>\n  // Tu código JavaScript va aquí\n<\/script>',
-            'clickEvent': 'function miAccion() {\n  alert("¡Acción activada!");\n}'
+            'text': '<p>Escribe aquí...</p>',
+            'style': '<div style="background: #333; padding: 20px; border-radius: 8px; color: gold;">\n  <h3>Contenedor</h3>\n</div>',
+            'script': '<script>\n  // Tu código JavaScript\n<\/script>',
+            'clickEvent': 'function miAccion() {\n  alert("¡Acción!");\n}'
         };
 
         const templates = {
@@ -319,7 +340,6 @@
   <style>
     body { background: #1a1a1a; color: white; text-align: center; font-family: sans-serif; padding-top: 50px; }
     button { background: #2ea043; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 8px; cursor: pointer; font-weight: bold; }
-    button:hover { background: #3fb950; }
     .score { font-size: 40px; color: #58a6ff; font-weight: bold; }
   </style>
 </head>
@@ -339,29 +359,24 @@
 </html>`
         };
 
-        // Función para insertar código rápido en la posición del cursor
         function insertCode(key) {
             const editor = document.getElementById('code-editor');
             const startPos = editor.selectionStart;
             const endPos = editor.selectionEnd;
             const text = editor.value;
-            
             const insertText = codes[key];
-            editor.value = text.substring(0, startPos) + insertText + text.substring(endPos);
             
-            // Reubicar el cursor justo después del texto insertado
+            editor.value = text.substring(0, startPos) + insertText + text.substring(endPos);
             editor.focus();
             editor.selectionStart = editor.selectionEnd = startPos + insertText.length;
         }
 
-        // Función para cambiar la plantilla completa por una nueva
         function insertTemplate(key) {
-            if(confirm("¿Quieres cargar esta plantilla? Se reemplazará el código actual en tu pantalla.")) {
+            if(confirm("¿Quieres cargar esta plantilla? Reemplazará tu código actual.")) {
                 document.getElementById('code-editor').value = templates[key];
             }
         }
 
-        // Sistema de almacenamiento (LocalStorage)
         function saveProject() {
             const name = document.getElementById('project-name').value.trim().replace(/\s+/g, '-').toLowerCase();
             const code = document.getElementById('code-editor').value;
@@ -421,4 +436,3 @@
     </script>
 </body>
 </html>
-
