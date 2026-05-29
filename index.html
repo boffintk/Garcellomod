@@ -1,38 +1,424 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="es">
 <head>
-<title>¿kieres instalar garcello?</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevHub - Creador de Páginas y Juegos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* BARRA LATERAL: Plantillas y Proyectos */
+        aside {
+            width: 280px;
+            background-color: #161b22;
+            border-right: 1px solid #30363d;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .section-title {
+            padding: 12px 15px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #8b949e;
+            background-color: #0d1117;
+            border-bottom: 1px solid #30363d;
+            border-top: 1px solid #30363d;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .section-title:first-child { border-top: none; }
 
-<style>
-body{
-background:black;
-color:white;
-font-family:Arial;
-text-align:center;
-}
+        /* Contenedor de Botones de Código Rápido */
+        .toolbox {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn-tool {
+            background-color: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-tool:hover {
+            background-color: #30363d;
+            border-color: #8b949e;
+            color: #58a6ff;
+        }
+        .btn-tool code {
+            background-color: #0d1117;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #ff7b72;
+            font-family: monospace;
+            font-size: 11px;
+            margin-left: auto;
+        }
 
-h1{
-color:red;
-margin-top:100px;
-}
-</style>
+        /* Lista de Proyectos Guardados */
+        .project-list {
+            padding: 10px;
+            list-style: none;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .project-item {
+            padding: 8px 12px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .project-item:hover {
+            border-color: #8b949e;
+            background: #30363d;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #f85149;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0 4px;
+        }
+
+        /* ÁREA PRINCIPAL */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Navbar estilo GitHub */
+        header {
+            background-color: #161b22;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+        }
+        .repo-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-tag { color: #58a6ff; font-weight: bold; }
+        .separator { color: #8b949e; }
+        .project-input {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #c9d1d9;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            width: 180px;
+        }
+        .project-input:hover, .project-input:focus {
+            background: #21262d;
+            border-color: #30363d;
+            outline: none;
+        }
+
+        /* Botones de acción */
+        .actions { display: flex; gap: 10px; }
+        .btn {
+            background-color: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            padding: 6px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn:hover { background-color: #30363d; }
+        .btn-save { background-color: #21262d; color: #58a6ff; border-color: #388bfd; }
+        .btn-play { background-color: #238636; color: white; border: 1px solid rgba(240,246,252,0.1); }
+        .btn-play:hover { background-color: #2ea043; }
+        
+        /* Editor */
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+        .file-tab {
+            background-color: #161b22;
+            padding: 8px 16px;
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+            border: 1px solid #30363d;
+            border-bottom: none;
+            display: inline-block;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        textarea {
+            flex: 1;
+            background-color: #161b22;
+            color: #7ee787;
+            border: 1px solid #30363d;
+            border-radius: 0 6px 6px 6px;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        /* Modales */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 200;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            overflow-y: auto;
+        }
+        .modal-content {
+            background-color: #161b22;
+            margin: 5% auto;
+            padding: 24px;
+            border-radius: 6px;
+            width: 85%; max-width: 650px;
+            border: 1px solid #30363d;
+        }
+        .close { color: #8b949e; float: right; font-size: 24px; cursor: pointer; }
+    </style>
 </head>
-
 <body>
 
-<h1>Hola w</h1>
+    <aside>
+        <div class="section-title">✨ Plantillas Base</div>
+        <div class="toolbox">
+            <button class="btn-tool" onclick="insertTemplate('base')">📄 Plantilla Vacía <code>html</code></button>
+            <button class="btn-tool" onclick="insertTemplate('clicker')">🎮 Juego Clicker <code>game</code></button>
+        </div>
 
-<p>¿kieres instalar garcello en ezpañol?</p>
+        <div class="section-title">🧱 Códigos Rápidos</div>
+        <div class="toolbox">
+            <button class="btn-tool" onclick="insertCode('button')">🔘 Crear Botón <code>&lt;button&gt;</code></button>
+            <button class="btn-tool" onclick="insertCode('title')">🔤 Título Grande <code>&lt;h1&gt;</code></button>
+            <button class="btn-tool" onclick="insertCode('text')">📝 Párrafo de Texto <code>&lt;p&gt;</code></button>
+            <button class="btn-tool" onclick="insertCode('style')">🎨 Caja con Estilo <code>&lt;div&gt;</code></button>
+            <button class="btn-tool" onclick="insertCode('script')">⚡ Script de JavaScript <code>&lt;script&gt;</code></button>
+            <button class="btn-tool" onclick="insertCode('clickEvent')">🎯 Función Click JS <code>function</code></button>
+        </div>
 
-<button onclick="window.location='https://gamebanana.com/mods/368583'">
-zi
-</button>
+        <div class="section-title">📁 Mis Proyectos Guardados</div>
+        <ul id="project-list" class="project-list">
+            </ul>
+    </aside>
 
-<button onclick="alert('komo khe no te gusta fnf')">
-no
-</button>
-  
+    <main>
+        <header>
+            <div class="repo-info">
+                <span class="user-tag">mi-usuario</span>
+                <span class="separator">/</span>
+                <input type="text" id="project-name" class="project-input" value="mi-primer-juego">
+            </div>
+            <div class="actions">
+                <button class="btn" onclick="toggleHelp(true)">❓ Help</button>
+                <button class="btn btn-save" onclick="saveProject()">💾 Guardar Cambios</button>
+                <button class="btn btn-play" onclick="launchGameNewWindow()">🚀 Publicar y Abrir Pagina</button>
+            </div>
+        </header>
+
+        <div class="editor-container">
+            <div class="file-tab">📄 index.html</div>
+            <textarea id="code-editor" placeholder="Escribe o inserta código aquí..."><!DOCTYPE html>
+<html>
+<head>
+  <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
+  <title>Hello, World!</title>
+</head>
+<body>
+  <h1>
+    Hello, World!
+  </h1>
 </body>
+</html></textarea>
+        </div>
+    </main>
 
+    <div id="help-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="toggleHelp(false)">&times;</span>
+            <h2 style="color: #58a6ff; margin-top: 0;">📖 ¿Cómo usar los códigos rápidos?</h2>
+            <hr style="border-color: #30363d;">
+            <p>1. Pon el cursor (la barrita que parpadea) en la parte del editor donde quieres meter el código.</p>
+            <p>2. Toca cualquiera de los botones de la barra izquierda (ej: <strong>Crear Botón</strong>).</p>
+            <p>3. El código aparecerá instantáneamente ahí mismo. ¡Solo edita el texto a tu gusto, guarda y publica!</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", loadProjectList);
+
+        // Diccionario de códigos a insertar
+        const codes = {
+            'button': '<button onclick="alert(\'¡Hiciste click!\')">Presióname</button>',
+            'title': '<h1>Título de mi Juego</h1>',
+            'text': '<p>Escribe las reglas o descripción de tu juego aquí.</p>',
+            'style': '<div style="background: #333; padding: 20px; border-radius: 8px; color: gold;">\n  <h3>Caja Contenedora</h3>\n</div>',
+            'script': '<script>\n  // Tu código JavaScript va aquí\n<\/script>',
+            'clickEvent': 'function miAccion() {\n  alert("¡Acción activada!");\n}'
+        };
+
+        const templates = {
+            'base': `<!DOCTYPE html>
+<html>
+<head>
+  <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
+  <title>Hello, World!</title>
+</head>
+<body>
+  <h1>
+    Hello, World!
+  </h1>
+</body>
+</html>`,
+            'clicker': `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Clicker</title>
+  <style>
+    body { background: #1a1a1a; color: white; text-align: center; font-family: sans-serif; padding-top: 50px; }
+    button { background: #2ea043; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #3fb950; }
+    .score { font-size: 40px; color: #58a6ff; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>🎮 Puntuación Máxima</h1>
+  <p class="score" id="contador">0</p>
+  <button onclick="sumarPuntos()">¡CLICK!</button>
+
+  <script>
+    let clicks = 0;
+    function sumarPuntos() {
+      clicks++;
+      document.getElementById('contador').innerText = clicks;
+    }
+  <\/script>
+</body>
+</html>`
+        };
+
+        // Función para insertar código rápido en la posición del cursor
+        function insertCode(key) {
+            const editor = document.getElementById('code-editor');
+            const startPos = editor.selectionStart;
+            const endPos = editor.selectionEnd;
+            const text = editor.value;
+            
+            const insertText = codes[key];
+            editor.value = text.substring(0, startPos) + insertText + text.substring(endPos);
+            
+            // Reubicar el cursor justo después del texto insertado
+            editor.focus();
+            editor.selectionStart = editor.selectionEnd = startPos + insertText.length;
+        }
+
+        // Función para cambiar la plantilla completa por una nueva
+        function insertTemplate(key) {
+            if(confirm("¿Quieres cargar esta plantilla? Se reemplazará el código actual en tu pantalla.")) {
+                document.getElementById('code-editor').value = templates[key];
+            }
+        }
+
+        // Sistema de almacenamiento (LocalStorage)
+        function saveProject() {
+            const name = document.getElementById('project-name').value.trim().replace(/\s+/g, '-').toLowerCase();
+            const code = document.getElementById('code-editor').value;
+            if(!name) return alert("Ponle un nombre al proyecto.");
+
+            let projects = JSON.parse(localStorage.getItem('devhub_projects')) || {};
+            projects[name] = code;
+            localStorage.setItem('devhub_projects', JSON.stringify(projects));
+            loadProjectList();
+            alert(`¡"${name}" guardado!`);
+        }
+
+        function loadProjectList() {
+            const listContainer = document.getElementById('project-list');
+            listContainer.innerHTML = "";
+            const projects = JSON.parse(localStorage.getItem('devhub_projects')) || {};
+
+            Object.keys(projects).forEach(name => {
+                const li = document.createElement('li');
+                li.className = 'project-item';
+                li.innerHTML = `
+                    <span onclick="loadProject('${name}')">🌐 ${name}</span>
+                    <button class="delete-btn" onclick="deleteProject('${name}', event)">×</button>
+                `;
+                listContainer.appendChild(li);
+            });
+        }
+
+        function loadProject(name) {
+            const projects = JSON.parse(localStorage.getItem('devhub_projects')) || {};
+            if(projects[name]) {
+                document.getElementById('project-name').value = name;
+                document.getElementById('code-editor').value = projects[name];
+            }
+        }
+
+        function deleteProject(name, event) {
+            event.stopPropagation();
+            if(confirm(`¿Borrar "${name}"?`)) {
+                let projects = JSON.parse(localStorage.getItem('devhub_projects')) || {};
+                delete projects[name];
+                localStorage.setItem('devhub_projects', JSON.stringify(projects));
+                loadProjectList();
+            }
+        }
+
+        function launchGameNewWindow() {
+            const code = document.getElementById('code-editor').value;
+            const blob = new Blob([code], { type: 'text/html' });
+            const pageUrl = URL.createObjectURL(blob);
+            window.open(pageUrl, '_blank');
+        }
+
+        function toggleHelp(show) {
+            document.getElementById('help-modal').style.display = show ? 'block' : 'none';
+        }
+    </script>
+</body>
 </html>
+
